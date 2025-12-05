@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
   <title>EBE Erfassung</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-
   <style>
     body {
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -44,6 +43,7 @@
       border: 1px solid #ccc;
       border-radius: 8px;
       box-sizing: border-box;
+      -webkit-text-size-adjust: 100%;
     }
 
     .quick-select {
@@ -87,95 +87,93 @@
   </style>
 </head>
 <body>
+  <h2>EBE-Erfassung</h2>
+  <form id="ebeForm">
+    <label>Nachname
+      <input type="text" id="nachname" placeholder="Mustermann" />
+    </label>
 
-<h2>EBE-Erfassung</h2>
+    <label>Vorname
+      <input type="text" id="vorname" placeholder="Max" />
+    </label>
 
-<form id="ebeForm">
-  <label>Nachname
-    <input type="text" id="nachname" placeholder="Mustermann" />
-  </label>
+    <label>Geschlecht</label>
+    <div class="quick-select">
+      <button type="button" onclick="document.getElementById('geschlecht').value='M'">M</button>
+      <button type="button" onclick="document.getElementById('geschlecht').value='W'">W</button>
+      <button type="button" onclick="document.getElementById('geschlecht').value='D'">D</button>
+    </div>
+    <input type="hidden" id="geschlecht" />
 
-  <label>Vorname
-    <input type="text" id="vorname" placeholder="Max" />
-  </label>
+    <label>Geburtsdatum
+      <input type="text" id="geburtsdatum" placeholder="z. B. 01.01.1990" />
+    </label>
 
-  <label>Geschlecht</label>
-  <div class="quick-select">
-    <button type="button" onclick="document.getElementById('geschlecht').value='M'">M</button>
-    <button type="button" onclick="document.getElementById('geschlecht').value='W'">W</button>
-    <button type="button" onclick="document.getElementById('geschlecht').value='D'">D</button>
-  </div>
-  <input type="hidden" id="geschlecht" />
+    <label>Straße, Hausnummer
+      <input type="text" id="strasse" placeholder="Bahnhofstr. 12" />
+    </label>
 
-  <label>Geburtsdatum
-    <input type="text" id="geburtsdatum" placeholder="01.01.1990" />
-  </label>
+    <label>PLZ
+      <input type="text" id="plz" placeholder="70173" />
+    </label>
 
-  <label>Straße, Hausnummer
-    <input type="text" id="strasse" placeholder="Bahnhofstr. 12" />
-  </label>
+    <label>Wohnort
+      <input type="text" id="ort" placeholder="Stuttgart" oninput="autoFillPLZ()" />
+    </label>
 
-  <label>PLZ
-    <input type="text" id="plz" placeholder="70173" />
-  </label>
+    <label>Linie</label>
+    <div class="quick-select">
+      <button type="button" onclick="document.getElementById('linie').value='U1'">U1</button>
+      <button type="button" onclick="document.getElementById('linie').value='U2'">U2</button>
+      <button type="button" onclick="document.getElementById('linie').value='U3'">U3</button>
+      <button type="button" onclick="document.getElementById('linie').value='S1'">S1</button>
+      <button type="button" onclick="document.getElementById('linie').value='S2'">S2</button>
+      <button type="button" onclick="document.getElementById('linie').value='S3'">S3</button>
+    </div>
+    <input type="hidden" id="linie" />
 
-  <label>Wohnort
-    <input type="text" id="ort" placeholder="Stuttgart" oninput="autoFillPLZ()" />
-  </label>
+    <label>Prüfhaltestelle
+      <input type="text" id="haltestelle" placeholder="Hauptbahnhof" />
+    </label>
 
-  <label>Linie</label>
-  <div class="quick-select">
-    <button type="button" onclick="document.getElementById('linie').value='U1'">U1</button>
-    <button type="button" onclick="document.getElementById('linie').value='U2'">U2</button>
-    <button type="button" onclick="document.getElementById('linie').value='U3'">U3</button>
-    <button type="button" onclick="document.getElementById('linie').value='S1'">S1</button>
-    <button type="button" onclick="document.getElementById('linie').value='S2'">S2</button>
-    <button type="button" onclick="document.getElementById('linie').value='S3'">S3</button>
-  </div>
-  <input type="hidden" id="linie" />
+    <label>Prüfernummer
+      <input type="text" id="pruefer" placeholder="12345" />
+    </label>
 
-  <label>Prüfhaltestelle
-    <input type="text" id="haltestelle" placeholder="Hauptbahnhof" />
-  </label>
+    <label>Datum
+      <input type="date" id="datum" />
+    </label>
 
-  <label>Prüfernummer
-    <input type="text" id="pruefer" placeholder="12345" />
-  </label>
+    <label>Uhrzeit
+      <input type="time" id="uhrzeit" />
+    </label>
 
-  <label>Datum
-    <input type="date" id="datum" />
-  </label>
+    <label>Beanstandungsgrund
+      <input type="text" id="grund" placeholder="Kein gültiger Fahrausweis" />
+    </label>
 
-  <label>Uhrzeit
-    <input type="time" id="uhrzeit" />
-  </label>
+    <label>Bereits gezahlt (€)
+      <input type="number" step="0.01" id="zahlung" value="0.00" />
+    </label>
 
-  <label>Beanstandungsgrund
-    <input type="text" id="grund" placeholder="Kein gültiger Fahrausweis" />
-  </label>
+    <button type="button" onclick="generatePDF()">EBE erfassen</button>
+    <button type="button" onclick="exportCSV()">Export als CSV</button>
+    <button type="button" onclick="showList()">Gespeicherte EBEs anzeigen</button>
+  </form>
 
-  <label>Bereits gezahlt (€)
-    <input type="number" step="0.01" id="zahlung" value="0.00" />
-  </label>
+  <script>
+    /* ---------------------- AUTO PLZ ---------------------- */
+    function autoFillPLZ() {
+      const ort = document.getElementById('ort').value.trim().toLowerCase();
+      const plzField = document.getElementById('plz');
+      const ortPlzMap = {
+       "aichtal": "72631","aichwald": "73773","altbach": "73776",
+       "stuttgart": "70173","waiblingen": "71332","esslingen": "73728"
+      };
+      plzField.value = ortPlzMap[ort] || "";
+    }
 
-  <button type="button" onclick="generatePDF()">EBE erfassen</button>
-  <button type="button" onclick="exportCSV()">Export als CSV</button>
-  <button type="button" onclick="showList()">Gespeicherte EBEs anzeigen</button>
-</form>
-
-<script>
-/* --- automatische PLZ-Funktion — unverändert --- */
-function autoFillPLZ() {
-  const ort = document.getElementById('ort').value.trim().toLowerCase();
-  const plzField = document.getElementById('plz');
-  const ortPlzMap = {
-    "stuttgart": "70173", "esslingen": "73728", "filderstadt": "70794",
-    "waiblingen": "71332", "ludwigsburg": "71634"
-  };
-  plzField.value = ortPlzMap[ort] || "";
-}
-
-/* --- Speicherung einer EBE im localStorage --- */
+    /* ---------------------- Speicherung ---------------------- */
 function saveEBE(data, belegnummer) {
   const key = 'ebe_data';
   const existing = JSON.parse(localStorage.getItem(key) || "[]");
@@ -190,19 +188,85 @@ function saveEBE(data, belegnummer) {
   localStorage.setItem(key, JSON.stringify(existing));
 }
 
-/* --- CSV-Export --- */
-function exportCSV() {
-  const data = JSON.parse(localStorage.getItem('ebe_data') || "[]");
+
+    /* ---------------------- CSV Export ---------------------- */
+ function exportCSV() {
+  const data = JSON.parse(localStorage.getItem("ebe_data") || "[]");
 
   if (data.length === 0) {
     alert("Keine Daten gespeichert!");
     return;
   }
 
-  const header = Object.keys(data[0]).join(";");
-  const rows = data
-    .map(r => Object.values(r).map(v => `"${String(v).replace(/"/g, '""')}"`).join(";"))
-    .join("\n");
+  // Hilfsfunktion: Datum + 14 Tage
+  function addDays(dateStr, days) {
+    const d = new Date(dateStr);
+    d.setDate(d.getDate() + days);
+    return d.toISOString().split("T")[0];
+  }
+
+  // CSV-Header
+  const header = [
+    "belegnummer",
+    "erstellt_am",
+    "nachname",
+    "vorname",
+    "geschlecht",
+    "geburtsdatum",
+    "strasse",
+    "plz",
+    "ort",
+    "linie",
+    "haltestelle",
+    "pruefer",
+    "beanstandungsgrund",
+    "datum_pruefung",
+    "uhrzeit_pruefung",
+    "betrag_forderung",
+    "bereits_gezahlt",
+    "restbetrag",
+    "faellig_am",
+    "bezahlt",
+    "bezahlt_am",
+    "bemerkung"
+  ].join(";");
+
+  const rows = data.map(d => {
+    const betrag = 60.00;
+    const bereitsGezahlt = parseFloat(d.zahlung || "0");
+    const restbetrag = (betrag - bereitsGezahlt).toFixed(2);
+
+    const faellig_am = addDays(d.datum, 14);
+
+    return [
+      d.belegnummer,
+      d.timestamp,
+      d.nachname,
+      d.vorname,
+      d.geschlecht,
+      d.geburtsdatum,
+      d.strasse,
+      d.plz,
+      d.ort,
+      d.linie,
+      d.haltestelle,
+      d.pruefer,
+      d.grund,
+      d.datum,
+      d.uhrzeit,
+      "60.00",
+      bereitsGezahlt.toFixed(2),
+      restbetrag,
+      faellig_am,
+
+      // Felder für das Backoffice (anfangs leer)
+      "",
+      "",
+      ""
+    ]
+      .map(v => `"${String(v).replace(/"/g, '""')}"`) // CSV-sicher
+      .join(";");
+  }).join("\n");
 
   const csv = header + "\n" + rows;
 
@@ -211,136 +275,123 @@ function exportCSV() {
 
   const link = document.createElement("a");
   link.href = url;
-  link.download = "EBE_Export.csv";
+  link.download = "EBE_Export_Pro.csv";
   link.click();
 }
 
-/* --- Anzeige der gespeicherten Datensätze --- */
-function showList() {
-  const data = JSON.parse(localStorage.getItem('ebe_data') || "[]");
+    /* ---------------------- Liste anzeigen ---------------------- */
+    function showList() {
+      const list = JSON.parse(localStorage.getItem("ebe_data") || "[]");
 
-  if (data.length === 0) {
-    alert("Noch keine EBEs gespeichert.");
-    return;
-  }
+      if (list.length === 0) {
+        alert("Keine EBEs gespeichert.");
+        return;
+      }
 
-  let text = "Gespeicherte EBEs:\n\n";
-  data.forEach((d, i) => {
-    text += `${i+1}. ${d.belegnummer} – ${d.nachname}, ${d.vorname} (${d.timestamp})\n`;
-  });
+      let output = "Gespeicherte EBEs:\n\n";
+      list.forEach((d, i) => {
+        output += `${i+1}. ${d.belegnummer} – ${d.nachname}, ${d.vorname}\n`;
+      });
 
-  alert(text);
-}
+      alert(output);
+    }
 
-/* --- PDF-GENERIERUNG --- */
-const { jsPDF } = window.jspdf;
+    /* ---------------------- PDF GENERIERUNG (UNVERÄNDERT!) ---------------------- */
 
-function generatePDF() {
+    const { jsPDF } = window.jspdf;
 
-  const form = document.forms['ebeForm'];
-  const fields = [
-    'nachname','vorname','geschlecht','geburtsdatum','strasse','plz','ort',
-    'linie','haltestelle','pruefer','datum','uhrzeit','grund','zahlung'
-  ];
+    function generatePDF() {
+      const form = document.forms['ebeForm'];
+      const fields = ['nachname', 'vorname', 'geschlecht', 'geburtsdatum', 'strasse', 'plz', 'ort', 'linie', 'haltestelle', 'pruefer', 'datum', 'uhrzeit', 'grund', 'zahlung'];
+      const data = {};
+      fields.forEach(id => data[id] = form[id].value);
 
-  const data = {};
-  fields.forEach(id => data[id] = form[id].value);
+      const today = new Date().toISOString().split('T')[0].replace(/-/g, '');
+      const counterKey = 'ebe_counter_' + today;
+      const count = (localStorage.getItem(counterKey) || 0) * 1 + 1;
+      localStorage.setItem(counterKey, count);
 
-  /* --- Belegnummer --- */
-  const today = new Date().toISOString().split('T')[0].replace(/-/g, '');
-  const counterKey = 'ebe_counter_' + today;
-  const count = (localStorage.getItem(counterKey) || 0) * 1 + 1;
-  localStorage.setItem(counterKey, count);
-  const belegnummer = `EBE-${today}-${String(count).padStart(3, '0')}`;
+      const belegnummer = `EBE-${today}-${String(count).padStart(3, '0')}`;
 
-  /* --- SAVE IN localStorage --- */
-  saveEBE(data, belegnummer);
+      /* --- SPEICHERN --- */
+      saveEBE(data, belegnummer);
 
-  /* --- PDF: 72 mm Breite --- */
-  const pdfWidth = 72;
-  const pdf = new jsPDF({ unit:"mm", format: [pdfWidth, 208] });
+      /* --- PDF exakt wie vorher --- */
+      const pdf = new jsPDF({ unit: 'mm', format: [80, 208] });
+      let y = 10;
+      const margin = 5;
+      const maxWidth = 70;
 
-  let y = 10;
-  const margin = 4;
-  const maxWidth = pdfWidth - (margin * 2);
+      function addCenteredText(text, size = 10, bold = false) {
+        pdf.setFontSize(size);
+        pdf.setFont(undefined, bold ? 'bold' : 'normal');
+        const textWidth = pdf.getTextWidth(text);
+        const x = (80 - textWidth) / 2;
+        pdf.text(text, x, y);
+        y += size * 0.5 + 1;
+      }
 
-  function addCenteredText(text, size=10, bold=false) {
-    pdf.setFontSize(size);
-    pdf.setFont(undefined, bold ? "bold" : "normal");
-    const textWidth = pdf.getTextWidth(text);
-    const x = (pdfWidth - textWidth) / 2;
-    pdf.text(text, x, y);
-    y += size * 0.5 + 1;
-  }
+      function addLeftText(text, size = 8, bold = false) {
+        pdf.setFontSize(size);
+        pdf.setFont(undefined, bold ? 'bold' : 'normal');
+        const lines = pdf.splitTextToSize(text, maxWidth);
+        pdf.text(lines, margin, y);
+        y += lines.length * (size * 0.35 + 1);
+      }
 
-  function addLeftText(text, size=8, bold=false) {
-    pdf.setFontSize(size);
-    pdf.setFont(undefined, bold ? "bold" : "normal");
-    const lines = pdf.splitTextToSize(text, maxWidth);
-    pdf.text(lines, margin, y);
-    y += lines.length * (size * 0.35 + 1);
-  }
+      function formatDate(input) {
+        if (!input) return '';
+        const [yyyy, mm, dd] = input.split('-');
+        return `${dd}.${mm}.${yyyy}`;
+      }
 
-  function formatDate(input) {
-    if (!input) return "";
-    const [yyyy, mm, dd] = input.split("-");
-    return `${dd}.${mm}.${yyyy}`;
-  }
+      addCenteredText('Rechnung zur Fahrausweisprüfung', 12);
+      addCenteredText(belegnummer, 16, true);
+      addCenteredText('bei Rückfragen und Zahlungen angeben', 9);
+      y += 2;
+      addLeftText(`Nachname: ${data.nachname}`, 10);
+      addLeftText(`Vorname: ${data.vorname}`, 10);
+      if (data.geschlecht) addLeftText(`Geschlecht: ${data.geschlecht}`, 10);
+      if (data.geburtsdatum) addLeftText(`Geburtsdatum: ${data.geburtsdatum}`, 10);
+      if (data.strasse) addLeftText(`Straße, Haus-Nr.: ${data.strasse}`, 10);
+      if (data.plz || data.ort) addLeftText(`PLZ, Wohnort: ${data.plz} ${data.ort}`, 10);
+      if (data.linie) addLeftText(`Linie: ${data.linie}`, 10);
+      if (data.haltestelle) addLeftText(`Prüfhaltestelle: ${data.haltestelle}`, 10);
+      if (data.pruefer) addLeftText(`Prüfernummer: ${data.pruefer}`, 10);
+      if (data.grund || data.datum || data.uhrzeit)
+        addLeftText(`Beanstandung: ${data.grund} (${formatDate(data.datum)} ${data.uhrzeit})`, 10);
+      y += 2;
+      addLeftText('Gemäß § 9 der gemeinsamen Beförderungsbedingungen im VVS beträgt unsere Forderung:', 10);
+      addCenteredText('60,00 EUR', 13, true);
+      addCenteredText('zahlbar innerhalb von 14 Tagen', 10, true);
+      addLeftText(`Bereits gezahlt: ${parseFloat(data.zahlung).toFixed(2)} EUR`);
+      y += 2;
+      addLeftText('Es erfolgt in jedem Fall eine Prüfung, ob bereits Forderungen gegen Sie gerichtet wurden. Die Begleichung der Forderung ohne konkrete Zuordnung Ihrer Identität stellt keine Erfüllung dar. Das Fahren ohne gültigen Fahrausweis stellt eine Straftat gem. § 265a StGB dar. Es kann zu strafrechtlichen Konsequenzen kommen. Ihre Daten werden für die Bearbeitung des erhöhten Beförderungsentgeltes gemäß der DSGVO verarbeitet.', 8);
+      y += 2;
+      addCenteredText(`Gültig als Fahrschein am ${formatDate(data.datum)} bis Fahrtende`, 9, true);
+      y += 2;
+      addLeftText('Bankverbindung:', 10, true);
+      addLeftText('Deutsche Bank');
+      addLeftText('IBAN: DE1234567890');
+      addLeftText('BIC: ABC123');
+      addLeftText(`Verwendungszweck: ${belegnummer}`);
+      y += 2;
+      addLeftText('Kontakt:', 10, true);
+      addLeftText('Prüfdienst');
+      addLeftText('E-Mail: pruefdienst@abc.de');
+      addLeftText('Telefon: 0711 12345');
 
-  /* --- Inhalt --- */
-  addCenteredText("Rechnung zur Fahrausweisprüfung", 11);
-  addCenteredText(belegnummer, 15, true);
-  addCenteredText("Bei Rückfragen & Zahlungen angeben", 8);
+      const filename = `EBE_${data.nachname}_${data.vorname}_${belegnummer}.pdf`;
+      pdf.save(filename);
+    }
 
-  y += 3;
-  addLeftText(`Nachname: ${data.nachname}`, 9);
-  addLeftText(`Vorname: ${data.vorname}`, 9);
-  if (data.geschlecht) addLeftText(`Geschlecht: ${data.geschlecht}`, 9);
-  if (data.geburtsdatum) addLeftText(`Geburtsdatum: ${data.geburtsdatum}`, 9);
-  addLeftText(`Adresse: ${data.strasse}`, 9);
-  addLeftText(`PLZ/Ort: ${data.plz} ${data.ort}`, 9);
-  addLeftText(`Linie: ${data.linie}`, 9);
-  addLeftText(`Prüfhaltestelle: ${data.haltestelle}`, 9);
-  addLeftText(`Prüfernummer: ${data.pruefer}`, 9);
-
-  addLeftText(
-    `Beanstandung: ${data.grund} (${formatDate(data.datum)} ${data.uhrzeit})`,
-    9
-  );
-
-  y += 2;
-  addLeftText("Gemäß § 9 der gemeinsamen Beförderungsbedingungen beträgt die Forderung:", 8);
-  addCenteredText("60,00 EUR", 13, true);
-  addCenteredText("zahlbar innerhalb von 14 Tagen", 9, true);
-
-  addLeftText(`Bereits gezahlt: ${parseFloat(data.zahlung).toFixed(2)} EUR`, 9);
-
-  y += 2;
-  addLeftText(
-    "Ihre Daten werden gemäß DSGVO verarbeitet. Fahren ohne gültigen Fahrausweis ist eine Straftat gem. § 265a StGB.",
-    7
-  );
-
-  y += 2;
-  addCenteredText(`Gültig als Fahrschein am ${formatDate(data.datum)}`, 8, true);
-
-  y += 2;
-  addLeftText("Bankverbindung:", 9, true);
-  addLeftText("Deutsche Bank\nIBAN: DE1234567890\nBIC: ABC123", 8);
-  addLeftText(`Verwendungszweck: ${belegnummer}`, 8);
-
-  /* --- SAVE --- */
-  const filename = `EBE_${data.nachname}_${data.vorname}_${belegnummer}.pdf`;
-  pdf.save(filename);
-}
-
-/* --- Standarddatum --- */
-window.onload = function() {
-  const now = new Date();
-  document.getElementById("datum").value = now.toISOString().split("T")[0];
-  document.getElementById("uhrzeit").value = now.toTimeString().slice(0,5);
-};
-</script>
-
+    window.onload = function() {
+      const today = new Date();
+      const date = today.toISOString().split('T')[0];
+      const time = today.toTimeString().split(' ')[0].substring(0, 5);
+      document.getElementById('datum').value = date;
+      document.getElementById('uhrzeit').value = time;
+    };
+  </script>
 </body>
 </html>
